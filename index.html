@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Museu Selistre Virtual</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f0f0f0;
+    margin:0;
+}
+
+h1{
+    text-align:center;
+    padding:20px;
+}
+
+#galeria{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.item{
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+    cursor:pointer;
+}
+
+.item img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+}
+
+.item p{
+    text-align:center;
+    margin:10px;
+}
+
+#janela{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+}
+
+#conteudo{
+    background:white;
+    width:90%;
+    max-width:800px;
+    margin:40px auto;
+    padding:20px;
+    border-radius:10px;
+}
+
+#imgGrande{
+    width:100%;
+    max-height:500px;
+    object-fit:contain;
+}
+</style>
+</head>
+<body>
+
+<h1>Museu Selistre Virtual</h1>
+
+<div id="galeria"></div>
+
+<div id="janela">
+    <div id="conteudo">
+        <img id="imgGrande">
+        <p id="texto"></p>
+        <button onclick="fechar()">Fechar</button>
+    </div>
+</div>
+
+<script>
+async function carregarMuseu(){
+
+    // lê o arquivo lista.txt
+    const resposta = await fetch("lista.txt");
+    const texto = await resposta.text();
+
+    // transforma as linhas em uma lista
+    const modelos = texto.split("\n");
+
+    const galeria = document.getElementById("galeria");
+
+    for(const modeloBruto of modelos){
+
+        const modelo = modeloBruto.trim();
+
+        if(modelo === ""){
+            continue;
+        }
+
+        // lê a descrição
+        let descricao = "Sem descrição.";
+
+        try{
+            const r = await fetch(modelo + ".txt");
+
+            if(r.ok){
+                descricao = await r.text();
+            }
+        }
+        catch{}
+
+        // cria a caixa do modelo
+        const item = document.createElement("div");
+        item.className = "item";
+
+        item.innerHTML =
+        `
+        <img src="${modelo}.jpg">
+        <p>${modelo}</p>
+        `;
+
+        // quando clicar
+        item.onclick = function(){
+
+            document.getElementById("imgGrande").src =
+                modelo + ".jpg";
+
+            document.getElementById("texto").innerText =
+                descricao;
+
+            document.getElementById("janela").style.display =
+                "block";
+        };
+
+        galeria.appendChild(item);
+    }
+}
+
+function fechar(){
+    document.getElementById("janela").style.display =
+        "none";
+}
+
+carregarMuseu();
+</script>
+
+</body>
+</html>
